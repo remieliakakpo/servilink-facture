@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, MessageCircle, Search, User, Users } from "lucide-react";
-import { BarreNav, Entete } from "@/components/ui";
+import { Entete } from "@/components/ui";
 import { Garde } from "@/components/garde";
 import { aSuivre, NOMS_TYPE, PuceStatut } from "@/components/statut";
 import { useDonnees } from "@/lib/store";
@@ -59,7 +59,7 @@ function Ecran() {
           </>
         )}
       </main>
-      <BarreNav />
+      
     </>
   );
 }

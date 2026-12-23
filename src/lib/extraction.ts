@@ -32,7 +32,7 @@ Comment parlent les pros :
 - En français parlé, parfois avec des mots d'éwé, de mina ou de kabyè, des hésitations et des répétitions.
 - Les montants sont en francs CFA : « deux mille cinq cents », « 2 500 le mètre carré », « trois cents mille », « un million deux » (= 1 200 000), « cinq mille francs », « 5 000 balles » (= 5 000 F). « Le mètre carré » ou « le m² » donne l'unité m².
 - « Avance 60 % », « il paie la moitié d'abord » (= 50 %), « délai un mois », « par Flooz », « par Mixx », « par T-Money » (= Mixx by Yas).
-- Un numéro de téléphone togolais a 8 chiffres ; il peut être dit par paires (« quatre-vingt-dix-huit, soixante-seize… »).
+- Un numéro de téléphone togolais a 8 chiffres ; il peut être dit par paires (« quatre-vingt-dix-huit, soixante-seize… »). Pour un numéro étranger dicté avec son indicatif (France, Bénin…), écris-le au format international avec « + » (ex. +33…).
 
 Règles :
 1. N'invente jamais un nom, un numéro, une quantité ou un prix. Ce qui n'est pas dit reste à null.

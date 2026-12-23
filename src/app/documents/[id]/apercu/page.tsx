@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Download, FileSpreadsheet, MessageCircle, Pencil, Lock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, FileSpreadsheet, MessageCircle, Pencil, Lock, Stamp } from "lucide-react";
 import { Entete, useToast } from "@/components/ui";
 import { Garde } from "@/components/garde";
 import { Guide } from "@/components/guide";
@@ -9,7 +10,7 @@ import { Feuille } from "@/components/feuille";
 import { DU } from "@/components/statut";
 import { useDoc } from "@/components/useDoc";
 import { enregistrerDocument, estPremium } from "@/lib/store";
-import { envoyerSurWhatsApp, telechargerPDF } from "@/lib/partage";
+import { envoyerSurWhatsApp, preparerLien, telechargerPDF } from "@/lib/partage";
 import { exporterExcel } from "@/lib/excel";
 
 export default function Apercu() {
@@ -21,6 +22,9 @@ function Ecran() {
   const { doc, atelier } = useDoc();
   const [occupe, setOccupe] = useState(false);
   const [toast, montrer] = useToast();
+  useEffect(() => {
+    if (doc) void preparerLien(doc);
+  }, [doc]);
   if (!doc) return null;
 
   async function envoyer() {
@@ -44,6 +48,11 @@ function Ecran() {
       <Entete titre={`Aperçu ${DU[doc.type]}`} versRetour={`/documents/${doc.id}`} />
       <main className="page sans-nav">
         <Feuille d={doc} a={atelier} />
+        {(!atelier.cachet || !atelier.signature) && (
+          <Link href="/profil/identite" className="carte orange petit" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", color: "#8a3d00" }}>
+            <Stamp size={20} /> <span style={{ flex: 1 }}>Ajoutez votre {!atelier.cachet && !atelier.signature ? "cachet et votre signature" : !atelier.cachet ? "cachet" : "signature"} pour qu&apos;ils apparaissent sur vos documents.</span> <b>Ajouter</b>
+          </Link>
+        )}
         <button className="btn btn-wa" onClick={envoyer} disabled={occupe} data-guide="envoyer"><MessageCircle size={22} /> {occupe ? "Préparation…" : "Envoyer sur WhatsApp"}</button>
         <div className="rangee">
           <button className="btn btn-secondaire" onClick={() => telechargerPDF(doc, atelier)}><Download size={18} /> PDF</button>

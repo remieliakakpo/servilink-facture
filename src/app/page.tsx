@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Bell, ChevronRight, FileText, Mic, PenLine, TrendingUp } from "lucide-react";
-import { BarreNav, Logo } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { Garde } from "@/components/garde";
 import { PuceStatut, NOMS_TYPE, aSuivre } from "@/components/statut";
 import { estPremium, useDonnees } from "@/lib/store";
@@ -70,7 +70,7 @@ function Contenu() {
           </section>
         )}
       </main>
-      <BarreNav />
+      
       <Guide id="accueil" etapes={[
         { titre: "Bienvenue sur ServiLink 👋", texte: "En une minute, voici comment faire vos devis, vos factures et suivre vos paiements." },
         { cible: "dicter", titre: "1. Dictez votre devis", texte: "Touchez ce bouton et parlez comme à votre client : son nom, les travaux, les quantités, les prix, l'avance et le délai. ServiLink écrit le devis pour vous." },

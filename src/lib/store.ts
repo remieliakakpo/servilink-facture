@@ -1,6 +1,6 @@
 "use client";
 // Données gardées sur le téléphone (localStorage). Tout marche sans réseau.
-// Le passage à un compte en ligne (Supabase) se fera derrière ces mêmes fonctions.
+// Avec un compte (Supabase branché), sync.ts envoie et récupère ces mêmes données.
 
 import { useSyncExternalStore } from "react";
 import type { Article, Atelier, Client, Document, Donnees, TypeDoc } from "./types";
@@ -47,6 +47,13 @@ function sauver(nouveau: Donnees) {
   }
   abonnes.forEach((f) => f());
 }
+
+/** Remplace les données sans toucher aux heures de modification (utilisé par la synchronisation). */
+export function remplacerDonnees(nouveau: Donnees) {
+  sauver(nouveau);
+}
+
+const maintenant = () => new Date().toISOString();
 
 function abonner(f: () => void) {
   abonnes.add(f);
@@ -98,13 +105,13 @@ export function enregistrerAtelier(a: Atelier) {
   const catalogue = d.catalogue.length
     ? d.catalogue
     : metierParNom(a.metier).articles.map((x) => ({ id: uid(), designation: x.designation, unite: x.unite, prix: 0 }));
-  sauver({ ...d, atelier: a, catalogue });
+  sauver({ ...d, atelier: a, catalogue, atelierModifieLe: maintenant() });
 }
 
 export function modifierAtelier(p: Partial<Atelier>) {
   const d = lire();
   if (!d.atelier) return;
-  sauver({ ...d, atelier: { ...d.atelier, ...p } });
+  sauver({ ...d, atelier: { ...d.atelier, ...p }, atelierModifieLe: maintenant() });
 }
 
 export function nouveauDocument(partiel: Partial<Document> & { type?: TypeDoc } = {}): Document {
@@ -152,7 +159,7 @@ export function enregistrerDocument(doc: Document): Document {
 
 export function supprimerDocument(id: string) {
   const d = lire();
-  sauver({ ...d, documents: d.documents.filter((x) => x.id !== id) });
+  sauver({ ...d, documents: d.documents.filter((x) => x.id !== id), supprimes: { ...d.supprimes, [id]: maintenant() } });
 }
 
 function fusionnerClient(clients: Client[], c: { nom: string; telephone: string }): Client[] {
@@ -170,12 +177,12 @@ function fusionnerClient(clients: Client[], c: { nom: string; telephone: string 
 export function enregistrerArticle(a: Article) {
   const d = lire();
   const existe = d.catalogue.some((x) => x.id === a.id);
-  sauver({ ...d, catalogue: existe ? d.catalogue.map((x) => (x.id === a.id ? a : x)) : [...d.catalogue, a] });
+  sauver({ ...d, catalogue: existe ? d.catalogue.map((x) => (x.id === a.id ? a : x)) : [...d.catalogue, a], atelierModifieLe: maintenant() });
 }
 
 export function supprimerArticle(id: string) {
   const d = lire();
-  sauver({ ...d, catalogue: d.catalogue.filter((x) => x.id !== id) });
+  sauver({ ...d, catalogue: d.catalogue.filter((x) => x.id !== id), atelierModifieLe: maintenant() });
 }
 
 /** Ajoute au catalogue les articles d'un devis qui n'y sont pas encore (avec leur prix). */
@@ -189,7 +196,7 @@ export function apprendreArticles(doc: Document) {
     const l = doc.lignes.find((x) => x.designation.toLowerCase() === a.designation.toLowerCase() && x.prixUnitaire > 0);
     return l && !a.prix ? { ...a, prix: l.prixUnitaire, unite: l.unite || a.unite } : a;
   });
-  if (nouveaux.length || misAJour.some((a, i) => a !== d.catalogue[i])) sauver({ ...d, catalogue: [...misAJour, ...nouveaux] });
+  if (nouveaux.length || misAJour.some((a, i) => a !== d.catalogue[i])) sauver({ ...d, catalogue: [...misAJour, ...nouveaux], atelierModifieLe: maintenant() });
 }
 
 export const DICTEES_GRATUITES = 10;

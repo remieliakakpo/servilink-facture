@@ -7,6 +7,8 @@ import "@fontsource/poppins/800.css";
 import "./globals.css";
 import { HorsLigne } from "@/components/ui";
 import { EnregistrerSW } from "@/components/sw";
+import { SynchroAuto } from "@/components/synchro";
+import { NavGlobale } from "@/components/nav-globale";
 
 export const metadata: Metadata = {
   title: "ServiLink, votre facture en un clic",
@@ -30,8 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="app">
           <HorsLigne />
           {children}
+          <NavGlobale />
         </div>
         <EnregistrerSW />
+        <SynchroAuto />
       </body>
     </html>
   );

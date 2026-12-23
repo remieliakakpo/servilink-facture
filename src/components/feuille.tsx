@@ -2,6 +2,7 @@ import type { Atelier, Document } from "@/lib/types";
 import { fcfa, montantLigne, totaux } from "@/lib/calcul";
 import { TITRES, avecMention, infosDocument, lignesConditions, lignesEnTete, phraseLettres } from "@/lib/rendu";
 import { estPremium } from "@/lib/store";
+import { SITE_COURT, SITE_URL } from "@/lib/site";
 
 /** Le document tel qu'il sortira en PDF, en petit. */
 export function Feuille({ d, a }: { d: Document; a: Atelier }) {
@@ -50,7 +51,7 @@ export function Feuille({ d, a }: { d: Document; a: Atelier }) {
           </div>
         </div>
       </div>
-      {avecMention(a) && <div className="pied">Fait avec <b>Servi<span>Link</span></b></div>}
+      {avecMention(a) && <div className="pied"><a href={SITE_URL} target="_blank" rel="noopener">Fait avec <b>Servi<span>Link</span></b><br /><small>{SITE_COURT}</small></a></div>}
     </article>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { ChevronRight, CircleHelp, Crown, Building2, Package, Settings, FileSpreadsheet, Info } from "lucide-react";
-import { BarreNav, Entete } from "@/components/ui";
+import { Entete } from "@/components/ui";
 import { Garde } from "@/components/garde";
+import { RetourSaisie } from "@/components/saisie-en-cours";
+import { compteBranche } from "@/lib/supabase";
 import { estPremium, useDonnees, dicteesRestantes, DICTEES_GRATUITES } from "@/lib/store";
 import { dateFr, formatTel } from "@/lib/calcul";
 import { exporterExcel } from "@/lib/excel";
@@ -26,6 +28,7 @@ function Ecran() {
     <>
       <Entete titre="Mon profil" retour={false} clair droite={<span />} />
       <main className="page">
+        <RetourSaisie />
         <div className="centre" style={{ paddingTop: 4, gap: 6 }}>
           {a.logo && premium ? <img src={a.logo} alt="" style={{ width: 84, height: 84, objectFit: "contain", borderRadius: 42, background: "#fff" }} /> :
             <div style={{ width: 84, height: 84, borderRadius: 42, background: "var(--bleu)", color: "#fff", display: "grid", placeItems: "center", fontSize: 30, fontWeight: 800 }}>{initiales || "SL"}</div>}
@@ -41,9 +44,9 @@ function Ecran() {
           <button className="ligne-lien" onClick={() => exporterExcel(documents)}><span className="pastille verte"><FileSpreadsheet size={20} /></span><span className="txt"><span className="titre">Exporter en Excel</span><br /><span className="sous">Tous mes documents</span></span></button>
         )}
         <Ligne href="/aide" Icone={CircleHelp} titre="Aide et support" />
-        <p className="petit txt-centre"><Info size={13} style={{ verticalAlign: -2 }} /> Vos documents sont enregistrés sur ce téléphone.</p>
+        <p className="petit txt-centre"><Info size={13} style={{ verticalAlign: -2 }} /> {compteBranche ? "Vos documents sont sauvegardés sur votre compte (Paramètres)." : "Vos documents sont enregistrés sur ce téléphone."}</p>
       </main>
-      <BarreNav />
+      
     </>
   );
 }

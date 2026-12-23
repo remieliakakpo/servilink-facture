@@ -6,7 +6,9 @@ import { Garde } from "@/components/garde";
 import { EditeurLignes } from "@/components/lignes";
 import { NOMS_TYPE, LE, UN } from "@/components/statut";
 import { apprendreArticles, donnees, ecrireBrouillon, enregistrerDocument, lireBrouillon, nouveauDocument, useDonnees } from "@/lib/store";
-import { fcfa, formatTel, lireNombre, telValide, totaux } from "@/lib/calcul";
+import { fcfa, lireNombre, telValide, totaux } from "@/lib/calcul";
+import { ChampTel } from "@/components/champ-tel";
+import { RappelProfil } from "@/components/saisie-en-cours";
 import { MOYENS, type Document } from "@/lib/types";
 
 export default function Nouveau() {
@@ -18,11 +20,25 @@ function Editeur() {
   const q = useSearchParams();
   const depuisBrouillon = q.get("brouillon") === "1";
   const idExistant = q.get("id");
-  const { catalogue, clients } = useDonnees();
+  const { catalogue, clients, atelier } = useDonnees();
   const [etape, setEtape] = useState(Number(q.get("etape")) || 1);
   const [doc, setDoc] = useState<Document | null>(null);
+  const [repris, setRepris] = useState(false);
+  // Saisie en cours gardée sur le téléphone : on peut aller compléter son profil (cachet, logo…) et revenir.
+  const cleEnCours = `servilink-saisie-${idExistant ?? "nouveau"}`;
 
   useEffect(() => {
+    if (!depuisBrouillon) {
+      try {
+        const e = JSON.parse(localStorage.getItem(cleEnCours) || "null");
+        if (e?.doc && (e.doc.client?.nom?.trim() || e.doc.lignes?.length)) {
+          setDoc(e.doc);
+          if (e.etape) setEtape(e.etape);
+          setRepris(true);
+          return;
+        }
+      } catch {}
+    }
     if (depuisBrouillon) {
       const b = lireBrouillon();
       if (b) return setDoc(b.doc);
@@ -32,7 +48,25 @@ function Editeur() {
       if (d) return setDoc(d);
     }
     setDoc(nouveauDocument());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [depuisBrouillon, idExistant]);
+
+  useEffect(() => {
+    if (!doc) return;
+    if (depuisBrouillon) {
+      const b = lireBrouillon();
+      ecrireBrouillon({ ...(b ?? {}), doc });
+    } else {
+      localStorage.setItem(cleEnCours, JSON.stringify({ doc, etape }));
+    }
+  }, [doc, etape, depuisBrouillon, cleEnCours]);
+
+  function recommencer() {
+    localStorage.removeItem(cleEnCours);
+    setRepris(false);
+    setEtape(1);
+    setDoc(idExistant ? donnees().documents.find((x) => x.id === idExistant) ?? nouveauDocument() : nouveauDocument());
+  }
 
   if (!doc) return null;
   const maj = (p: Partial<Document>) => setDoc({ ...doc, ...p });
@@ -47,6 +81,7 @@ function Editeur() {
       router.replace("/verifier");
       return;
     }
+    localStorage.removeItem(cleEnCours);
     const final = enregistrerDocument(doc);
     apprendreArticles(final);
     router.replace(idExistant ? `/documents/${final.id}` : `/documents/${final.id}/apercu`);
@@ -60,6 +95,13 @@ function Editeur() {
       <Entete titre={titre} onRetour={etape > 1 && !q.get("etape") ? () => setEtape(etape - 1) : undefined} />
       <main className="page sans-nav">
         {!q.get("etape") && <Etapes n={etape} />}
+        {atelier && <RappelProfil a={atelier} type={doc.type} />}
+        {repris && (
+          <div className="carte ciel petit" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px" }}>
+            <span>Saisie en cours reprise.</span>
+            <button className="lien-texte" onClick={recommencer}>Recommencer</button>
+          </div>
+        )}
         {etape === 1 && (
           <>
             {!idExistant && !depuisBrouillon && (
@@ -78,8 +120,8 @@ function Editeur() {
                 {suggestionsClients.map((c) => <button key={c.id} className="puce" onClick={() => maj({ client: { nom: c.nom, telephone: c.telephone } })}>{c.nom}</button>)}
               </div>
             )}
-            <Champ label="Téléphone du client" erreur={telOk ? undefined : "8 chiffres, ex. 98 76 54 32"}>
-              <input className="input" inputMode="tel" value={formatTel(doc.client.telephone)} onChange={(e) => maj({ client: { ...doc.client, telephone: e.target.value.replace(/\D/g, "").replace(/^228/, "").slice(0, 8) } })} placeholder="98 76 54 32" />
+            <Champ label="Téléphone du client" erreur={telOk ? undefined : "Numéro incomplet : vérifiez le pays et le nombre de chiffres"}>
+              <ChampTel value={doc.client.telephone} onChange={(v) => maj({ client: { ...doc.client, telephone: v } })} />
             </Champ>
             <Champ label="Travaux ou objet">
               <input className="input" value={doc.objet} onChange={(e) => maj({ objet: e.target.value })} placeholder="Ex. : Peinture extérieure de la maison" />

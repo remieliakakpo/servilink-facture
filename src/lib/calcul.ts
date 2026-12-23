@@ -49,14 +49,7 @@ export function lireNombre(s: string): number {
 }
 
 /** 98765432 -> "98 76 54 32" */
-export function formatTel(t: string): string {
-  const c = t.replace(/\D/g, "").replace(/^228/, "");
-  return c.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
-}
-
-export function telValide(t: string): boolean {
-  return /^\d{8}$/.test(t.replace(/\D/g, "").replace(/^228/, ""));
-}
+export { afficher as formatTel, valide as telValide } from "./telephone";
 
 export function dateFr(iso: string): string {
   if (!iso) return "";

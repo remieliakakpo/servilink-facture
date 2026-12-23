@@ -43,8 +43,56 @@ export const METIERS: Metier[] = [
     { designation: "Prestation", unite: "forfait" }, { designation: "Fourniture", unite: "pièce" }, { designation: "Déplacement", unite: "forfait" }] },
 ];
 
+// Autres métiers, proposés par la recherche (services intellectuels, santé, transport…), pour ne pas surcharger la grille.
+const A = (designation: string, unite: string) => ({ designation, unite });
+export const METIERS_PLUS: Metier[] = [
+  ["Informaticien", [A("Développement", "jour"), A("Maintenance informatique", "heure"), A("Installation réseau", "forfait"), A("Matériel", "pièce")]],
+  ["Développeur web", [A("Site internet", "forfait"), A("Développement", "jour"), A("Hébergement", "forfait"), A("Maintenance", "forfait")]],
+  ["Avocat", [A("Consultation", "heure"), A("Rédaction d'acte", "forfait"), A("Honoraires de procédure", "forfait"), A("Frais de dossier", "forfait")]],
+  ["Huissier", [A("Constat", "forfait"), A("Signification d'acte", "forfait"), A("Frais de déplacement", "forfait")]],
+  ["Notaire", [A("Acte notarié", "forfait"), A("Honoraires", "forfait"), A("Frais d'enregistrement", "forfait")]],
+  ["Consultant", [A("Mission de conseil", "jour"), A("Étude", "forfait"), A("Formation", "jour"), A("Frais de déplacement", "forfait")]],
+  ["Comptable", [A("Tenue de comptabilité", "forfait"), A("Déclaration fiscale", "forfait"), A("Bilan annuel", "forfait")]],
+  ["Architecte", [A("Plans", "forfait"), A("Suivi de chantier", "jour"), A("Étude", "forfait")]],
+  ["Ingénieur", [A("Étude technique", "forfait"), A("Expertise", "jour"), A("Suivi de chantier", "jour")]],
+  ["Géomètre", [A("Bornage", "forfait"), A("Levé topographique", "forfait"), A("Plan de lotissement", "forfait")]],
+  ["Graphiste", [A("Logo", "forfait"), A("Affiche", "pièce"), A("Charte graphique", "forfait")]],
+  ["Photographe", [A("Séance photo", "forfait"), A("Reportage", "jour"), A("Tirage", "pièce")]],
+  ["Vidéaste", [A("Tournage", "jour"), A("Montage", "forfait"), A("Drone", "forfait")]],
+  ["Formateur", [A("Formation", "jour"), A("Support de cours", "pièce"), A("Frais de déplacement", "forfait")]],
+  ["Enseignant / répétiteur", [A("Cours à domicile", "heure"), A("Forfait mensuel", "forfait")]],
+  ["Traducteur", [A("Traduction", "pièce"), A("Interprétariat", "jour")]],
+  ["Agent immobilier", [A("Commission", "forfait"), A("Frais de visite", "forfait"), A("Gestion locative", "forfait")]],
+  ["Transporteur", [A("Transport", "voyage"), A("Location de camion", "jour"), A("Manutention", "forfait")]],
+  ["Taxi-moto / livreur", [A("Course", "voyage"), A("Livraison", "forfait")]],
+  ["Traiteur", [A("Repas", "pièce"), A("Buffet", "forfait"), A("Service", "forfait")]],
+  ["Décorateur événementiel", [A("Décoration", "forfait"), A("Location de chaises", "pièce"), A("Bâche", "pièce")]],
+  ["Vitrier", [A("Vitre", "m²"), A("Pose", "forfait"), A("Main-d'œuvre", "forfait")]],
+  ["Staffeur", [A("Plafond en staff", "m²"), A("Corniche", "m"), A("Main-d'œuvre", "forfait")]],
+  ["Ferronnier", [A("Portail", "pièce"), A("Grille de protection", "m²"), A("Pose", "forfait")]],
+  ["Frigoriste", [A("Installation climatiseur", "pièce"), A("Recharge de gaz", "pièce"), A("Entretien", "forfait")]],
+  ["Jardinier", [A("Entretien de jardin", "forfait"), A("Plantes", "pièce"), A("Gazon", "m²")]],
+  ["Agent de nettoyage", [A("Nettoyage", "forfait"), A("Nettoyage de bureaux", "m²")]],
+  ["Agent de sécurité", [A("Gardiennage", "jour"), A("Forfait mensuel", "forfait")]],
+  ["Agriculteur / éleveur", [A("Produit agricole", "kg"), A("Sac", "sac"), A("Livraison", "forfait")]],
+  ["Pharmacien", [A("Produit", "pièce")]],
+  ["Infirmier / soins à domicile", [A("Soin", "pièce"), A("Visite à domicile", "forfait")]],
+  ["Esthéticienne", [A("Soin", "pièce"), A("Manucure", "pièce"), A("Maquillage", "pièce")]],
+  ["Imprimeur", [A("Impression", "pièce"), A("Carte de visite", "paquet"), A("Banderole", "m²")]],
+  ["Réparateur de téléphones", [A("Réparation", "pièce"), A("Écran", "pièce"), A("Batterie", "pièce")]],
+].map(([nom, articles]) => ({ id: String(nom).toLowerCase(), nom: String(nom), icone: "Briefcase", articles: articles as Metier["articles"] }));
+
+const sansAccent = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Métiers dont le nom contient le texte cherché (sans tenir compte des accents). */
+export function chercherMetiers(texte: string, max = 6): Metier[] {
+  const q = sansAccent(texte.trim());
+  if (!q) return [];
+  return [...METIERS.filter((m) => m.id !== "autre"), ...METIERS_PLUS].filter((m) => sansAccent(m.nom).includes(q)).slice(0, max);
+}
+
 export const UNITES = ["m²", "m", "m³", "forfait", "pièce", "sac", "jour", "heure", "barre", "paquet", "litre", "kg", "tonne", "voyage"];
 
 export function metierParNom(nom: string): Metier {
-  return METIERS.find((m) => m.nom === nom) ?? METIERS[METIERS.length - 1];
+  return METIERS.find((m) => m.nom === nom) ?? METIERS_PLUS.find((m) => m.nom === nom) ?? METIERS[METIERS.length - 1];
 }

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FileText, Plus, Search } from "lucide-react";
-import { BarreNav, Entete } from "@/components/ui";
+import { Entete } from "@/components/ui";
 import { Garde } from "@/components/garde";
 import { PuceStatut, NOMS_TYPE } from "@/components/statut";
 import { useDonnees } from "@/lib/store";
@@ -56,7 +56,7 @@ function Liste() {
         )}
       </main>
       <Link href="/dicter" className="fab" aria-label="Nouveau devis"><Plus size={28} /></Link>
-      <BarreNav />
+      
     </>
   );
 }

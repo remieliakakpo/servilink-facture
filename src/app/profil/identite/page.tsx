@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Building2, Crown, ImagePlus, PenLine, Pencil, Stamp } from "lucide-react";
 import { Entete, Champ, lireImage, useToast } from "@/components/ui";
 import { Garde } from "@/components/garde";
+import { RetourSaisie } from "@/components/saisie-en-cours";
 import { ZoneSignature } from "@/components/signature";
 import { estPremium, modifierAtelier, useDonnees } from "@/lib/store";
-import { formatTel } from "@/lib/calcul";
+import { ChampTel } from "@/components/champ-tel";
 import type { Atelier } from "@/lib/types";
 
 export default function Identite() {
@@ -48,7 +49,7 @@ function Ecran() {
           <Champ label="Nom de l'atelier"><input className="input" value={infos.nom} onChange={(e) => setInfos({ ...infos, nom: e.target.value })} /></Champ>
           <div className="grille-2">
             <Champ label="Métier"><input className="input" value={infos.metier} onChange={(e) => setInfos({ ...infos, metier: e.target.value })} /></Champ>
-            <Champ label="Téléphone / WhatsApp"><input className="input" inputMode="tel" value={formatTel(infos.telephone ?? "")} onChange={(e) => setInfos({ ...infos, telephone: e.target.value.replace(/\D/g, "").slice(0, 8) })} /></Champ>
+            <Champ label="Téléphone / WhatsApp"><ChampTel value={infos.telephone ?? ""} onChange={(v) => setInfos({ ...infos, telephone: v })} /></Champ>
           </div>
           <Champ label="Quartier et ville"><input className="input" value={infos.quartier} onChange={(e) => setInfos({ ...infos, quartier: e.target.value })} /></Champ>
           <Champ label="Adresse (facultatif)"><input className="input" value={infos.adresse} onChange={(e) => setInfos({ ...infos, adresse: e.target.value })} /></Champ>
@@ -70,6 +71,7 @@ function Ecran() {
     <>
       <Entete titre="Identité de mon entreprise" />
       <main className="page sans-nav">
+        <RetourSaisie />
         <p className="petit txt-centre" style={{ margin: 0, fontWeight: 600 }}>Personnalisez vos documents</p>
 
         <section className="carte colonne">

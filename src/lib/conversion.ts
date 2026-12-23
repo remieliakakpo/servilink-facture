@@ -12,7 +12,10 @@ export function appliquerDictee(doc: Document, r: ResultatDictee): Document {
     unite: l.unite ?? (l.quantite == null || l.quantite === 1 ? "forfait" : ""),
     prixUnitaire: l.prix_unitaire ?? 0,
   }));
-  const tel = (r.client_telephone ?? "").replace(/\D/g, "").replace(/^228/, "").slice(0, 8);
+  const brut = (r.client_telephone ?? "").trim();
+  const chiffres = brut.replace(/\D/g, "").replace(/^00/, "");
+  // Numéro étranger dicté avec son indicatif (« +33… », « 0033… ») : gardé en international.
+  const tel = /^(\+|00)/.test(brut) && !chiffres.startsWith("228") ? `+${chiffres}` : chiffres.replace(/^228(?=\d{8}$)/, "").slice(0, 8);
   const suivant: Document = {
     ...doc,
     type: r.type_document,

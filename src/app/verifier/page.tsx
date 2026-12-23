@@ -10,6 +10,8 @@ import { apprendreArticles, ecrireBrouillon, enregistrerDocument, lireBrouillon,
 import { fcfa, formatTel, totaux } from "@/lib/calcul";
 import { questionsRestantes } from "@/lib/conversion";
 import { LE } from "@/components/statut";
+import { RappelProfil } from "@/components/saisie-en-cours";
+import { useDonnees } from "@/lib/store";
 
 export default function Verifier() {
   return <Garde><Ecran /></Garde>;
@@ -19,6 +21,7 @@ function Ecran() {
   const router = useRouter();
   const [b, setB] = useState<Brouillon | null>(null);
   const [pret, setPret] = useState(false);
+  const { atelier } = useDonnees();
 
   useEffect(() => { setB(lireBrouillon()); setPret(true); }, []);
   useEffect(() => { if (pret && !b) router.replace("/"); }, [pret, b, router]);
@@ -94,6 +97,7 @@ function Ecran() {
           {t.remise > 0 && <span className="petit">Remise de {fcfa(t.remise)} F déduite</span>}
         </div>
 
+        {atelier && <RappelProfil a={atelier} type={doc.type} />}
         {b.texte && (
           <details className="petit">
             <summary>Ce que vous avez dit</summary>

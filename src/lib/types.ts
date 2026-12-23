@@ -18,7 +18,7 @@ export interface Atelier {
   mentionServiLink: boolean; // false = sans mention (Premium)
   conditions?: string;
   premiumJusquau?: string; // ISO
-  premiumDemande?: { reference: string; transaction: string; formule: "mensuel" | "annuel"; le: string; statut: "en_verification" | "refuse" };
+  premiumDemande?: { reference: string; transaction: string; formule: "mensuel" | "annuel"; le: string; statut: "en_verification" | "refuse"; motif?: string };
 }
 
 export interface Ligne {
@@ -99,4 +99,8 @@ export interface Donnees {
   clients: Client[];
   compteurs: Record<TypeDoc, number>;
   dicteesCeMois: { mois: string; nombre: number };
+  /** Heure de la dernière modification de l'atelier ou du catalogue (synchronisation). */
+  atelierModifieLe?: string;
+  /** Documents supprimés pas encore annoncés au serveur : id -> heure. */
+  supprimes?: Record<string, string>;
 }

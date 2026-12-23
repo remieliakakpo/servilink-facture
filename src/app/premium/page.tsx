@@ -65,7 +65,7 @@ function Ecran() {
       <Entete titre="Abonnement Premium" />
       <main className="page sans-nav">
         {raison && RAISONS[raison] && <div className="carte orange petit" style={{ color: "#8a3d00" }}>{RAISONS[raison]}</div>}
-        {a.premiumDemande?.statut === "refuse" && <div className="carte orange petit" style={{ color: "#8a3d00" }}>Identifiant introuvable. Vérifiez-le ou contactez-nous sur WhatsApp.</div>}
+        {a.premiumDemande?.statut === "refuse" && <div className="carte orange petit" style={{ color: "#8a3d00" }}>{a.premiumDemande.motif || "Identifiant introuvable"}. Vérifiez-le ou contactez-nous sur WhatsApp.</div>}
         <div className="carte-premium">
           <Couronne taille={64} />
           <h2>ServiLink <em>Premium</em></h2>

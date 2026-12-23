@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Crown } from "lucide-react";
 import { Entete, Champ, useToast } from "@/components/ui";
 import { Garde } from "@/components/garde";
+import { CarteCompte } from "@/components/compte";
 import { estPremium, modifierAtelier, useDonnees } from "@/lib/store";
 
 export default function Parametres() {
@@ -21,6 +22,7 @@ function Ecran() {
     <>
       <Entete titre="Paramètres" />
       <main className="page sans-nav">
+        <CarteCompte />
         <label className="ligne-lien" style={{ cursor: a.nif ? "pointer" : "default" }}>
           <span className="txt"><span className="titre">TVA 18 %</span><br /><span className="sous">{a.nif ? "Ajoutée par défaut aux nouveaux documents" : "Ajoutez d'abord votre NIF dans Identité de mon entreprise"}</span></span>
           <input type="checkbox" disabled={!a.nif} checked={a.tvaActive} onChange={(e) => { modifierAtelier({ tvaActive: e.target.checked }); montrer(e.target.checked ? "TVA activée." : "TVA désactivée."); }} style={{ width: 24, height: 24 }} />

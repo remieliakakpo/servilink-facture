@@ -326,3 +326,28 @@ hr.trait { border: 0; border-top: 1px solid var(--trait); margin: 4px 0; width: 
 .guide-bulle .compte { font-size: 12px; color: var(--texte-2); flex: 1; }
 .guide-bulle .btn { width: auto; min-height: 44px; padding: 0 16px; font-size: 15px; }
 .guide-bulle .passer { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--texte-2); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px; }
+
+/* Connexion par code */
+.input-code { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: 10px; color: var(--bleu); }
+.lien-texte { background: none; border: 0; color: var(--bleu); font-weight: 600; font-size: 14.5px; padding: 8px 0; cursor: pointer; }
+.lien-texte:disabled { color: #8a94a6; cursor: default; }
+
+/* Téléphone avec choix du pays */
+.champ-tel { display: flex; gap: 8px; }
+.champ-tel .input { flex: 1; min-width: 0; }
+.champ-tel-pays { position: relative; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px; min-height: 50px; border-radius: 12px; background: var(--bleu-ciel); border: 1.5px solid #cfe0fb; color: var(--bleu); font-weight: 700; font-size: 15px; cursor: pointer; }
+.champ-tel-pays select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
+.champ-tel-pays:focus-within { outline: 2px solid var(--bleu); outline-offset: 1px; }
+
+/* Menu du bas visible sur les écrans intérieurs : on laisse la place pour les boutons du bas. */
+body.avec-menu .page.sans-nav { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+
+/* Recherche de métier */
+.recherche-metier { position: relative; }
+.recherche-metier svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--bleu); }
+.recherche-metier .input { padding-left: 42px; }
+.suggestions-metier { display: flex; flex-wrap: wrap; gap: 8px; }
+.puce-metier { border: 1.5px solid #cfe0fb; background: var(--bleu-ciel); color: var(--bleu); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.puce-metier.libre { background: var(--blanc); border-style: dashed; }
+.feuille .pied a { color: inherit; text-decoration: none; }
+.feuille .pied small { font-size: 9px; }

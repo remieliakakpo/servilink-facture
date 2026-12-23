@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Mic, Square, X, Keyboard, CircleCheck, TriangleAlert } from "lucide-react";
 import { Garde } from "@/components/garde";
 import { Guide } from "@/components/guide";
+import { jetonSession } from "@/lib/supabase";
 import { compterDictee, dicteesRestantes, donnees, ecrireBrouillon, lireBrouillon, nouveauDocument } from "@/lib/store";
 import { demarrerEnregistrement, demarrerReco, recoDisponible, type SessionDictee } from "@/lib/dictee";
 import { appliquerDictee, versDictee } from "@/lib/conversion";
@@ -84,17 +85,20 @@ function Ecran() {
     const d = donnees();
     const precedent = complement ? lireBrouillon() : null;
     try {
+      const jeton = await jetonSession();
       const rep = await fetch("/api/extraire", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}) },
         body: JSON.stringify({
           texte: final,
           metier: d.atelier?.metier,
           catalogue: d.catalogue.map(({ designation, unite, prix }) => ({ designation, unite, prix })),
           brouillon: precedent ? versDictee(precedent.doc) : undefined,
+          complement,
         }),
       });
       const j = await rep.json();
+      if (rep.status === 402 && j.quota) return router.replace("/premium?raison=dictees");
       if (!rep.ok) throw new Error(j.erreur || "La dictée n'a pas pu être comprise.");
       const r = j.resultat as ResultatDictee;
       const base = precedent?.doc ?? nouveauDocument();

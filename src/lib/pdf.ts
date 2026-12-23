@@ -3,6 +3,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { Atelier, Document } from "./types";
 import { fcfa, montantLigne, totaux } from "./calcul";
+import { SITE_COURT, SITE_URL } from "./site";
 import { TITRES, avecMention, infosDocument, lignesConditions, lignesEnTete, phraseLettres } from "./rendu";
 import { estPremium } from "./store";
 
@@ -127,6 +128,10 @@ export function genererPDF(d: Document, a: Atelier): Blob {
     pdf.text("Fait avec", L / 2 - 8, 287, { align: "right" });
     pdf.setFont("helvetica", "bold").setTextColor(...BLEU).text("Servi", L / 2 - 6.5, 287);
     pdf.setTextColor(...ORANGE).text("Link", L / 2 - 6.5 + pdf.getTextWidth("Servi"), 287);
+    // Zone cliquable sur « ServiLink » + adresse en petit dessous.
+    pdf.link(L / 2 - 7, 283.5, pdf.getTextWidth("ServiLink") + 2, 5, { url: SITE_URL });
+    pdf.setFont("helvetica", "normal").setFontSize(7).setTextColor(120, 130, 150);
+    pdf.textWithLink(SITE_COURT, L / 2 - pdf.getTextWidth(SITE_COURT) / 2, 291, { url: SITE_URL });
   }
   return pdf.output("blob");
 }
